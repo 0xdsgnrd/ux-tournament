@@ -19,6 +19,14 @@ Everything a run produces lands in its artifacts: `shots/`, `prototypes/`,
 `scoreboard.md` and `teardown.html`. Nothing is written to this repository,
 and no form is submitted on the site under test.
 
+## Let an agent run it
+
+`.claude/skills/ux-tournament/` is a skill that teaches Claude Code to operate
+the tournament: check the brief, launch, bring you each decision, answer it as
+you decide, and report the teardown. It loads in any session opened in this
+repository. To have it in every session, copy the folder to
+`~/.claude/skills/`.
+
 ## Needs
 
 - Archon with the Claude provider
