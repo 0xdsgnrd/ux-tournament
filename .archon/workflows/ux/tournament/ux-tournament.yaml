@@ -22,7 +22,7 @@ description: |
 # shipped panel of four and three directions, 19 browser sessions. The panel
 # and the directions are .shared/personas.json and .shared/directions.json.
 #
-#   archon workflow run ux-tournament --project dev-projects/0880-ops \
+#   archon workflow run ux-tournament --project ux-tournament \
 #     --input url=https://example.com --input "task=Book a demo" --detach
 #
 # Everything lands in the run's artifacts: shots/, prototypes/, scoreboard.md,
