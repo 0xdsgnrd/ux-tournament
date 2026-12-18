@@ -23,7 +23,7 @@ and no form is submitted on the site under test.
 
 `.claude/skills/ux-tournament/` is a skill that teaches Claude Code to operate
 the tournament: check the brief, launch, bring you each decision, answer it as
-you decide, and report the teardown. It loads in any session opened in this
+you decide, report the teardown, and publish it as a claude.ai artifact. It loads in any session opened in this
 repository. To have it in every session, copy the folder to
 `~/.claude/skills/`.
 

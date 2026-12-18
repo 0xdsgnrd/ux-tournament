@@ -7,7 +7,8 @@ description: Run and steer a UX tournament with Archon. Synthetic personas test 
 
 You operate the `ux-tournament` Archon workflow for the user. The workflow does
 the testing and designing; you write the brief, launch, bring each decision to
-the user, answer it as they decide, and report what the run produced.
+the user, answer it as they decide, report what the run produced, and publish the
+teardown as a page they can open and share.
 
 The workflow lives in this repository under `.archon/workflows/ux/`, registered
 with Archon as the project `ux-tournament`. `archon --help` is authoritative:
@@ -109,6 +110,39 @@ user: how many personas completed the task on the live site and on the winner,
 what the winner changes, the run's cost from `workflow get`, and the path to
 the teardown. State plainly that the panel is synthetic: it finds friction
 and does not predict conversion.
+
+## 5. Publish the teardown as an artifact
+
+Do this after reporting, when the session has a tool that publishes a claude.ai
+artifact from files on disk. If it has none, say so and give the path to
+`teardown.html` instead. Read that tool's own guidance before the first
+publish of a session; it holds rules this file does not repeat.
+
+An artifact starts private to the user, so publish without asking. Sharing it
+is theirs to do from the artifact's page: say that, because the teardown names
+real problems on a real site.
+
+1. Work on a copy. Copy the run's artifacts folder (`teardown.html`, `shots/`,
+   `prototypes/`) to a scratch directory. Never edit the run's own files.
+2. Read every file you are about to publish, prototypes included. You did not
+   write them, and you publish nothing you have not read.
+3. In the copy, rename `teardown.html` to `index.html`: an artifact's entry
+   page has that name. Give it a `<title>` if it has none and, right after the
+   title, a `<meta name="claude:search" content="...">` of two to four plain
+   sentences saying what the page is. Change nothing else on the page: its
+   numbers and wording are the run's record.
+4. Publish `index.html`, every file under `shots/` and every file under
+   `prototypes/`, each served at its relative path, so the page's links hold.
+   Title it "UX teardown: <site>".
+5. Check the result before calling it done. Published pages run under a
+   content policy: a remote image, font or script that slipped into a
+   prototype will not load, and a link from the teardown into a prototype may
+   not open the way it does from disk. Open the artifact, confirm the
+   screenshots show and the winning prototype opens and can be clicked
+   through, and tell the user plainly about anything that does not work.
+
+Give the user the artifact's link in one sentence. When they ask for changes
+to the published page, republish the same artifact; do not create a second.
 
 ## When something goes wrong
 
