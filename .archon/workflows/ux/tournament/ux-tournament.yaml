@@ -1,0 +1,236 @@
+name: ux-tournament
+description: |
+  Use when: You want evidence of where a website's flow loses people, and a
+  tested redesign of it, for a pitch or a client retainer.
+  Triggers: "ux tournament", "usability teardown", "test this site with
+            personas", "blind test redesigns of".
+  Does: A panel of personas each attempts one task on the live site in a real
+        browser. An agent merges what went wrong into a ranked list, and you
+        choose which problems to solve. Three designers then each build a
+        clickable prototype in an opposed direction, the same personas test
+        them blind, and a script scores every version. You pick the winner,
+        or none, and get a self-contained teardown page with the evidence.
+        Nothing is submitted to the site under test, and nothing is written
+        to this repository.
+  NOT for: Predicting conversion. Synthetic personas find friction; they do
+           not stand in for real customers.
+  Inputs: url (the page the flow starts on) and task (what a visitor is
+          trying to do, in a sentence).
+
+# One run starts one agent session per persona on the live site, one per
+# direction to design, and one per persona per prototype to re-test: with the
+# shipped panel of four and three directions, 19 browser sessions. The panel
+# and the directions are .shared/personas.json and .shared/directions.json.
+#
+#   archon workflow run ux-tournament --project dev-projects/0880-ops \
+#     --input url=https://example.com --input "task=Book a demo" --detach
+#
+# Everything lands in the run's artifacts: shots/, prototypes/, scoreboard.md,
+# teardown.html.
+
+provider: claude
+model: sonnet
+
+worktree:
+  enabled: false
+mutates_checkout: false
+
+inputs:
+  url:
+    required: true
+    description: The page the flow starts on, as an http(s) address.
+  task:
+    required: true
+    description: What a visitor is trying to do, in a sentence, e.g. "Book a demo".
+
+nodes:
+  # ── Layer 0: lay out the run (deterministic) ──
+
+  - id: plan
+    script: plan
+    runtime: uv
+    timeout: 30000
+    output_format:
+      type: object
+      properties:
+        shots: { type: string }
+        protos: { type: string }
+        personas: { type: array }
+        directions: { type: array }
+        items: { type: array }
+      required: [shots, protos, personas, directions, items]
+
+  # ── Layer 1: the panel tries the live site ──
+
+  - id: baseline
+    depends_on: [plan]
+    workflow: ux-session-live
+    fan_out:
+      items: "$plan.output.items"
+      as: session
+      max_parallel: 4
+    with:
+      task: "$INPUTS.task"
+      shots: "$plan.output.shots"
+
+  # One finished session is an anecdote; do not build a friction map on it.
+  - id: baseline-check
+    depends_on: [baseline]
+    timeout: 15000
+    bash: |
+      results=$baseline.output
+      printf '%s' "$results" | jq -e '[.[] | select(.archon_failed != true)] | length >= 2' >/dev/null \
+        || { echo "fewer than two persona sessions finished on the live site" >&2; exit 1; }
+
+  - id: friction
+    depends_on: [baseline-check, plan]
+    command: friction
+    context: fresh
+    allowed_tools: [Read]
+    idle_timeout: 600000
+    output_format:
+      type: object
+      properties:
+        report: { type: string }
+        problems:
+          type: array
+          items:
+            type: object
+            properties:
+              id: { type: string, pattern: '^[a-z0-9]+(-[a-z0-9]+)*$' }
+              label: { type: string }
+              does: { type: string }
+            required: [id, label, does]
+      required: [report, problems]
+
+  # Gate 1: which problems are worth three prototypes and a re-test. This is
+  # the taste decision, and everything after it is the expensive half.
+  - id: choose
+    depends_on: [friction]
+    wait:
+      form: multi_select
+      options: "$friction.output.problems"
+      attention: |
+        $friction.output.report
+
+        Choose the problems the redesigns should solve. Add notes for the
+        designers if you have any (brand limits, things that must not change).
+
+  # ── Layer 2: three opposed redesigns ──
+
+  - id: design
+    depends_on: [choose, friction, plan]
+    workflow: ux-prototype
+    fan_out:
+      items: "$plan.output.directions"
+      as: direction
+      max_parallel: 3
+    with:
+      url: "$INPUTS.url"
+      task: "$INPUTS.task"
+      friction: "$friction.output"
+      chosen: "$choose.output.decisions"
+      notes: "$choose.output.text"
+      protos: "$plan.output.protos"
+
+  # ── Layer 3: the same panel, blind, on every prototype ──
+
+  - id: blind
+    depends_on: [design, plan]
+    script: blind
+    runtime: uv
+    timeout: 60000
+    with:
+      plan: "$plan.output"
+      designs: "$design.output"
+    output_format:
+      type: object
+      properties:
+        key: { type: object }
+        missing: { type: array }
+        items: { type: array }
+      required: [key, missing, items]
+
+  - id: retest
+    depends_on: [blind, plan]
+    workflow: ux-session-local
+    fan_out:
+      items: "$blind.output.items"
+      as: session
+      max_parallel: 4
+    with:
+      task: "$INPUTS.task"
+      shots: "$plan.output.shots"
+
+  - id: score
+    depends_on: [retest, blind, baseline, plan]
+    script: score
+    runtime: uv
+    timeout: 60000
+    with:
+      plan: "$plan.output"
+      baseline: "$baseline.output"
+      blind: "$blind.output"
+      retest: "$retest.output"
+    output_format:
+      type: object
+      properties:
+        report: { type: string }
+        options:
+          type: array
+          items:
+            type: object
+            properties:
+              id: { type: string }
+              label: { type: string }
+              does: { type: string }
+            required: [id, label, does]
+        recommendation:
+          type: object
+          properties:
+            option: { type: string }
+            why: { type: string }
+            confidence: { type: string, enum: [low, medium, high] }
+          required: [option, why, confidence]
+      required: [report, options, recommendation]
+
+  # Gate 2: the scoreboard ranks; you decide what goes in front of a client.
+  - id: pick
+    depends_on: [score]
+    wait:
+      form: select
+      options: "$score.output.options"
+      recommendation: "$score.output.recommendation"
+      attention: |
+        $score.output.report
+
+        Open the prototypes before choosing: the numbers rank them, they do
+        not say which one you would put your name on.
+
+  # ── Layer 4: the deliverable ──
+
+  # Sessions could only save screenshots in the browser's own folder (see
+  # plan.py). Bring them into the artifacts, where the teardown links them.
+  - id: collect
+    depends_on: [pick, plan]
+    timeout: 60000
+    bash: |
+      set -euo pipefail
+      shots=$plan.output.shots
+      mkdir -p "$ARTIFACTS_DIR/shots"
+      cp -R "$shots"/. "$ARTIFACTS_DIR/shots/"
+      ls "$ARTIFACTS_DIR/shots" | wc -l
+
+  - id: teardown
+    depends_on: [collect, pick, score, choose, friction]
+    command: teardown
+    context: fresh
+    allowed_tools: [Read, Write, Edit, Glob]
+    idle_timeout: 900000
+
+  - id: teardown-check
+    depends_on: [teardown]
+    timeout: 15000
+    bash: |
+      test -s "$ARTIFACTS_DIR/teardown.html" || { echo "no teardown at $ARTIFACTS_DIR/teardown.html" >&2; exit 1; }
+      echo "$ARTIFACTS_DIR/teardown.html"

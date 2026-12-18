@@ -1,0 +1,26 @@
+[
+  {
+    "id": "hurried-mobile",
+    "name": "Hurried on a phone",
+    "viewport": { "width": 390, "height": 844 },
+    "profile": "On a phone between two meetings, with about ninety seconds of patience. Skims instead of reading, taps the first thing that looks right, and leaves at a wall of text, a long form, or anything that needs pinching or sideways scrolling."
+  },
+  {
+    "id": "keyboard-only",
+    "name": "Keyboard only",
+    "viewport": { "width": 1280, "height": 800 },
+    "profile": "Cannot use a mouse. Moves with Tab, Shift+Tab, Enter, Space and the arrow keys only, pressing keys rather than clicking, and knows a control only by the role and name it exposes. A control with no name, one that never takes focus, or a focus order that jumps around is a wall."
+  },
+  {
+    "id": "sceptical-buyer",
+    "name": "Sceptical first-time buyer",
+    "viewport": { "width": 1440, "height": 900 },
+    "profile": "Comparing three vendors in open tabs and has never heard of this one. Will not hand over contact details until it is clear what this costs, who is behind it and whether anyone like them has used it. Looks for pricing, proof and a real name before any form."
+  },
+  {
+    "id": "second-language",
+    "name": "English as a second language",
+    "viewport": { "width": 1280, "height": 800 },
+    "profile": "Reads English competently but slowly, as a second language. Idioms, puns, jargon and clever button labels do not land. Relies on plain labels, familiar icons and a predictable layout, and hesitates wherever two options sound alike."
+  }
+]

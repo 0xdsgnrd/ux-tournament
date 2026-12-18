@@ -1,0 +1,4 @@
+# This repo has no `origin` remote, so pin the base branch explicitly;
+# otherwise Archon fails trying to detect origin/HEAD.
+worktree:
+  baseBranch: main

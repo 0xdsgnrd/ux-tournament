@@ -1,0 +1,6 @@
+{
+  "browser": {
+    "command": "npx",
+    "args": ["-y", "@playwright/mcp@0.0.88", "--headless", "--isolated", "--output-dir", "/tmp/ux-tournament-browser", "--allow-unrestricted-file-access"]
+  }
+}

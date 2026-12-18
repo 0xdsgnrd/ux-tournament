@@ -1,0 +1,17 @@
+[
+  {
+    "id": "strip",
+    "name": "Strip it back",
+    "brief": "Remove everything that is not needed to finish the task. One primary action per screen, the fewest fields and steps that still work, no decoration that competes with the next step. If in doubt, cut it."
+  },
+  {
+    "id": "guide",
+    "name": "Guide by hand",
+    "brief": "Walk the visitor through one small decision at a time. Say what happens next before it happens, show progress, explain why each thing is asked for, and make every label literal. More steps are fine if each one is obvious."
+  },
+  {
+    "id": "premium",
+    "name": "Earn the trust first",
+    "brief": "Make the visitor confident before asking for anything. Lead with who this is, what it costs and proof that it works, with generous spacing and a restrained, well-made look. The ask comes after the reasons to say yes."
+  }
+]

@@ -1,0 +1,37 @@
+name: ux-session-local
+description: |
+  Use when: ux-tournament needs one persona to attempt one task on a local prototype.
+  It is a building block; run ux-tournament instead.
+  Does: One agent, with browser tools only, attempts the task as the persona
+        and returns whether they finished, how many steps it took, and where
+        the design got in their way, with screenshots. The browser may open local files, so use it only on pages this pack generated.
+
+provider: claude
+model: sonnet
+
+worktree:
+  enabled: false
+mutates_checkout: false
+
+inputs:
+  session:
+    required: true
+    description: 'JSON: { slug, url, persona: { id, name, viewport, profile } }'
+  task:
+    required: true
+    description: What the persona is trying to do, in a sentence.
+  shots:
+    required: true
+    description: Absolute directory the screenshots are saved in.
+
+returns: walk
+
+nodes:
+  - id: walk
+    command: ux-session
+    context: fresh
+    # Browser tools only: a persona reads and operates pages, nothing else.
+    allowed_tools: []
+    mcp: .archon/workflows/ux/.shared/mcp/browser-local.json
+    idle_timeout: 900000
+    output_format: ux-session-result

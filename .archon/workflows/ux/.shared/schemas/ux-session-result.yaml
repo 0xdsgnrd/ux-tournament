@@ -1,0 +1,25 @@
+type: object
+properties:
+  completed:
+    type: boolean
+    description: True only if this person reached the end of the task.
+  steps:
+    type: integer
+    description: Clicks, key presses that move focus or activate, form fields filled and page loads, counted from the first page.
+  gave_up_at:
+    type: string
+    description: Where and why this person stopped, or empty when they completed.
+  friction:
+    type: array
+    items:
+      type: object
+      properties:
+        where: { type: string, description: 'The page and the element, in words a designer can find.' }
+        what: { type: string, description: 'What happened and why it slowed or stopped this person.' }
+        severity: { type: string, enum: [low, medium, high] }
+        screenshot: { type: string, description: 'File name of the screenshot taken at this moment, or empty.' }
+      required: [where, what, severity, screenshot]
+  quote:
+    type: string
+    description: One sentence this person would say about the experience, in their own voice.
+required: [completed, steps, gave_up_at, friction, quote]

@@ -1,0 +1,7 @@
+# Red: every live session failed, so there is nothing to build a friction
+# map on. plan runs for real on the shipped panel of four, and baseline-check
+# runs for real and must stop the run before any agent is asked to analyse
+# nothing.
+fixture: {"expect": "failed", "inputs": {"url": "https://example.com", "task": "Book a demo"}, "fail-node": "baseline-check"}
+exec-code: true
+baseline: [{"archon_failed": true, "error": "stub", "status": "failed"}, {"archon_failed": true, "error": "stub", "status": "failed"}, {"archon_failed": true, "error": "stub", "status": "failed"}, {"archon_failed": true, "error": "stub", "status": "failed"}]

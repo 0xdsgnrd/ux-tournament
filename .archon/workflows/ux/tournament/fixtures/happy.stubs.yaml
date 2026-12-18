@@ -1,0 +1,16 @@
+# Two personas, two directions. baseline-check and score run for real on the
+# stubbed sessions: `guide` completes 2 of 2 against the live site's 1 of 2,
+# so score must offer it and recommend it, or the `pick` wait refuses to open.
+fixture: {"expect": "completed", "inputs": {"url": "https://example.com", "task": "Book a demo"}}
+exec-code: true
+plan: {"shots": "/nonexistent/ux/shots", "protos": "/nonexistent/ux/prototypes", "personas": [{"id": "hurried-mobile", "name": "Hurried on a phone", "viewport": {"width": 390, "height": 844}, "profile": "stub"}, {"id": "keyboard-only", "name": "Keyboard only", "viewport": {"width": 1280, "height": 800}, "profile": "stub"}], "directions": [{"id": "strip", "name": "Strip it back", "brief": "stub"}, {"id": "guide", "name": "Guide by hand", "brief": "stub"}], "items": [{"slug": "live-hurried-mobile", "url": "https://example.com", "persona": {"id": "hurried-mobile", "name": "Hurried on a phone", "viewport": {"width": 390, "height": 844}, "profile": "stub"}}, {"slug": "live-keyboard-only", "url": "https://example.com", "persona": {"id": "keyboard-only", "name": "Keyboard only", "viewport": {"width": 1280, "height": 800}, "profile": "stub"}}]}
+baseline: [{"completed": false, "steps": 12, "gave_up_at": "the pricing page", "friction": [{"where": "pricing", "what": "stub", "severity": "high", "screenshot": ""}], "quote": "stub"}, {"completed": true, "steps": 9, "gave_up_at": "", "friction": [{"where": "pricing", "what": "stub", "severity": "medium", "screenshot": ""}], "quote": "stub"}]
+friction: {"report": "stub report", "problems": [{"id": "hidden-pricing", "label": "Pricing is hidden", "does": "stub"}]}
+choose: {"decisions": ["hidden-pricing"], "text": ""}
+design: [{"summary": "stub"}, {"summary": "stub"}]
+blind: {"key": {"A": "guide", "B": "strip"}, "missing": [], "items": [{"slug": "A-hurried-mobile", "url": "file:///nonexistent/ux/blind/A/index.html", "persona": {"id": "hurried-mobile", "name": "Hurried on a phone", "viewport": {"width": 390, "height": 844}, "profile": "stub"}}, {"slug": "A-keyboard-only", "url": "file:///nonexistent/ux/blind/A/index.html", "persona": {"id": "keyboard-only", "name": "Keyboard only", "viewport": {"width": 1280, "height": 800}, "profile": "stub"}}, {"slug": "B-hurried-mobile", "url": "file:///nonexistent/ux/blind/B/index.html", "persona": {"id": "hurried-mobile", "name": "Hurried on a phone", "viewport": {"width": 390, "height": 844}, "profile": "stub"}}, {"slug": "B-keyboard-only", "url": "file:///nonexistent/ux/blind/B/index.html", "persona": {"id": "keyboard-only", "name": "Keyboard only", "viewport": {"width": 1280, "height": 800}, "profile": "stub"}}]}
+retest: [{"completed": true, "steps": 5, "gave_up_at": "", "friction": [], "quote": "stub"}, {"completed": true, "steps": 6, "gave_up_at": "", "friction": [], "quote": "stub"}, {"completed": true, "steps": 7, "gave_up_at": "", "friction": [{"where": "pricing", "what": "stub", "severity": "low", "screenshot": ""}], "quote": "stub"}, {"completed": false, "steps": 30, "gave_up_at": "the pricing page", "friction": [{"where": "pricing", "what": "stub", "severity": "high", "screenshot": ""}], "quote": "stub"}]
+pick: {"decision": "guide", "text": ""}
+collect: "0"
+teardown: "Wrote teardown.html."
+teardown-check: "/nonexistent/ux/teardown.html"

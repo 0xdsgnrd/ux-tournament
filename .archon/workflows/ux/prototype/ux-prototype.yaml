@@ -1,0 +1,65 @@
+name: ux-prototype
+description: |
+  Use when: ux-tournament needs one redesign of a flow in one design direction.
+  It is a building block; run ux-tournament instead.
+  Does: One agent studies the live flow in a browser, then writes a clickable,
+        self-contained HTML prototype of it that fixes the chosen problems in
+        the given direction. A check then confirms the entry page exists.
+        Nothing is written to the repository; the prototype goes into the
+        directory the caller names.
+
+provider: claude
+model: sonnet
+
+worktree:
+  enabled: false
+mutates_checkout: false
+
+inputs:
+  direction:
+    required: true
+    description: 'JSON: { id, name, brief }'
+  url:
+    required: true
+    description: The live page the flow starts on.
+  task:
+    required: true
+    description: What a visitor is trying to do, in a sentence.
+  friction:
+    required: true
+    description: The friction node's output from ux-tournament, as JSON.
+  chosen:
+    required: true
+    description: JSON array of the problem ids the operator chose to solve.
+  notes:
+    default: ""
+    description: The operator's notes from the choice, if any.
+  protos:
+    required: true
+    description: Absolute directory that holds one folder per direction.
+
+returns: build
+
+nodes:
+  - id: build
+    command: prototype
+    context: fresh
+    allowed_tools: [Read, Write, Edit]
+    mcp: .archon/workflows/ux/.shared/mcp/browser-live.json
+    idle_timeout: 1200000
+    output_format:
+      type: object
+      properties:
+        summary:
+          type: string
+          description: For each chosen problem, one sentence on what this prototype does about it.
+      required: [summary]
+
+  # The agent's word that it wrote the page is not evidence; the file is.
+  - id: verify
+    depends_on: [build]
+    timeout: 15000
+    bash: |
+      set -euo pipefail
+      id=$(printf '%s' "$INPUTS_DIRECTION" | jq -r .id)
+      test -s "$INPUTS_PROTOS/$id/index.html" || { echo "no prototype at $INPUTS_PROTOS/$id/index.html" >&2; exit 1; }
