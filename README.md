@@ -1,8 +1,19 @@
 # UX tournament
 
-An Archon workflow pack that tests a website flow with synthetic personas,
-has three designers build opposed redesigns, re-tests them blind, and writes a
-teardown page with the evidence.
+An Archon workflow that tests a website flow with synthetic users and produces
+a tested redesign with the evidence behind it.
+
+You give it a URL and a task, such as "Book a call". A panel of personas each
+attempts the task on the live site in a real browser, and an agent merges what
+went wrong into a ranked list of problems. You choose which problems to solve.
+Three designers then each build a clickable prototype in a deliberately
+opposed direction, and the same personas test them blind. A script scores
+every version, you pick the winner (or none), and the run writes a
+self-contained teardown page with screenshots, quotes and the scoreboard.
+
+It finds friction such as dead ends, unclear labels and keyboard traps. It
+doesn't predict real conversion, and nothing is ever submitted to the site
+under test.
 
 ## Run
 
